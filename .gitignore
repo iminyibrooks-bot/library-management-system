@@ -1,0 +1,3 @@
+
+# client env is required by the assignment (no secrets in it)
+!client/.env
