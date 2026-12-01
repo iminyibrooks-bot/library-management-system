@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { API_URL } from '../api.js';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 export default function BookDetail() {
   const { id } = useParams();
   const [book, setBook] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | error | notfound | ready
+  const { list, addBook, removeBook } = useReadingList();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,6 +33,8 @@ export default function BookDetail() {
     return () => controller.abort();
   }, [id]);
 
+  const inList = book ? list.some((b) => b.id === book.id) : false;
+
   return (
     <main className="page">
       <Link to="/">&larr; Back to catalog</Link>
@@ -44,6 +48,17 @@ export default function BookDetail() {
           {book.genre?.name && <p>Genre: {book.genre.name}</p>}
           {book.isbn && <p>ISBN: {book.isbn}</p>}
           {book.totalCopies != null && <p>Copies: {book.totalCopies}</p>}
+          {inList ? (
+            <button onClick={() => removeBook(book.id)}>Remove from reading list</button>
+          ) : (
+            <button
+              onClick={() =>
+                addBook({ id: book.id, title: book.title, author: book.author })
+              }
+            >
+              Add to reading list
+            </button>
+          )}
         </article>
       )}
     </main>
