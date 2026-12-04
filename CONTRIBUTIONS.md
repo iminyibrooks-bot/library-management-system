@@ -6,5 +6,5 @@
 - Wrote 9 unit tests for `ReviewsService` with mocked Prisma (403, 404, 409 cases and rating average).
 - Wrote 7 e2e tests for the reviews flow (401, 400, 409 and 403 cases).
 - Curl-tested all endpoints.
-- PRs: #1 (reviews module), #2 (unit tests), #3 (e2e tests).
+- PRs: #1 (reviews module), #2 (unit tests), #4 (e2e tests).
 - Wrote 7 e2e tests for the reviews flow (401, 400, 409 and 403 cases).
