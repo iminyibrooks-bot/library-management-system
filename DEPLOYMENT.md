@@ -146,20 +146,33 @@ vercel deploy --prod --yes --archive=tgz
 
 ## Redeploying after a merge
 
-Neither host is connected to the team repository for automatic deploys, so we
-redeploy by hand after pull requests are merged into `main`:
+**API:** Render auto-deploys `main`. Every merged pull request starts a new
+Render deploy on its own (the deploy list shows the trigger as
+`new_commit`). To deploy by hand, for example after changing an environment
+variable:
+
+```bash
+render deploys create srv-dc9r3jbrjlhs73fuste0 --commit <sha> --wait --confirm
+```
+
+**Client:** the Vercel project isn't connected to the team repository, so we
+deploy it from an up-to-date `main` checkout after each merge:
 
 ```bash
 git switch main && git pull
-
-# API: Render pulls main itself
-render deploys create srv-dc9r3jbrjlhs73fuste0 --wait
-
-# Client: build from the local main checkout
 cd client && vercel deploy --prod --yes --archive=tgz
 ```
 
 This keeps the live site matching the `main` branch that we submit.
+
+### Setting `CORS_ORIGIN`
+
+The Render CLI (v2.41.1) can't set environment variables on an existing
+service, so we set `CORS_ORIGIN` in the Render dashboard's Environment tab.
+Render's REST API works too, and changes only that one variable:
+`PUT /v1/services/<service-id>/env-vars/CORS_ORIGIN` with
+`{"value": "https://library-management-client-cyan.vercel.app"}`. A new
+variable only takes effect after a redeploy.
 
 ## Checks after each deploy
 
@@ -170,6 +183,28 @@ This keeps the live site matching the `main` branch that we submit.
 5. Sign up, log in, and open **Book a space**: the spaces dropdown lists the
    spaces.
 6. The browser console shows no CORS errors.
+
+### Regression pass on the live site (5 December 2026)
+
+After PRs #6 to #12 were merged, both apps were redeployed from `main`
+(commit `fd3f658`) and we ran every user flow in a browser against the live
+URLs. All 17 checks passed:
+
+| Flow | Result |
+| ---- | ------ |
+| Catalog lists books; search "Hobbit" narrows the list | Pass |
+| Sign up, then log in | Pass |
+| Book detail → add two books to the reading list | Pass |
+| Submit borrow request → My requests shows both as `PENDING` | Pass |
+| Patron trying to approve their own request | 403, as expected |
+| Librarian approves (due date 14 days ahead), then marks returned (on time, fine 0.00) | Pass |
+| My requests shows `RETURNED` | Pass |
+| Book a space; an overlapping booking for the same space | Booked; overlap refused with "That space is already booked for this time" |
+| Patron listing all bookings | 403, as expected |
+| Refresh on `/my-requests` | Page loads, no 404 |
+| CORS | No CORS errors from the Vercel site; requests from other origins get no `Access-Control-Allow-Origin` header |
+
+The test accounts and their requests and bookings were deleted afterwards.
 
 ## Issues we hit and how we fixed them
 
