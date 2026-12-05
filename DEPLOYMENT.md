@@ -181,17 +181,34 @@ This keeps the live site matching the `main` branch that we submit.
 | 4 | `vercel link` added `.env*` to `client/.gitignore` | Vercel ignores local env files by default | `client/.env` is committed on purpose (it holds no secrets), so we narrowed the rule to `.env*.local`, which still covers Vercel's token file |
 | 5 | The first CLI deploy of the new Vercel project went straight to production instead of a preview | A new project with no Git connection treats its first deploy as production | Redeployed from `main` once our config PR was merged, so the live client matches the repository |
 | 6 | e2e tests failed with 5-second timeouts | App start-up and login against the remote database take longer than Jest's default 5 seconds | Raised `testTimeout` to 30 seconds in `api/test/jest-e2e.json` (PR #6) |
-| 7 | The API accepted browser requests from any website | `app.enableCors()` with no options allows every origin | `main.ts` now limits CORS to `CORS_ORIGIN` when it is set, and Render sets it to the Vercel address |
+| 7 | The API accepted browser requests from any website | `app.enableCors()` with no options allows every origin | `main.ts` now limits CORS to `CORS_ORIGIN` when it is set (PR #10), and Render sets it to the Vercel address |
 | 8 | npm 11 warned that it skipped `bcrypt`'s install script | npm 11 asks for approval before running install scripts | `bcrypt` 6 ships prebuilt binaries, so it works without the script. We checked hashing and comparing on Node 24 before deploying |
+| 9 | On a fresh clone every e2e test failed with `JwtStrategy requires a secret or key` | Jest gives each test file its own copy of `process.env`; `process.loadEnvFile()` writes to the real one, so the app never saw `api/.env` | `api/test/setup-env.ts`, registered in `jest-e2e.json`, copies `api/.env` into the test environment (PR #9) |
+| 10 | Locally, e2e tests failed with `Can't reach database server` | On one teammate's machine every DNS lookup took about 5 seconds, longer than Prisma's default connect timeout | Added `?connect_timeout=30` to that machine's local `DATABASE_URL`. Render is unaffected |
 
 ## Running the tests
 
 Use Node 24 (`nvm install 24 && nvm use 24`). From `api/`:
 
 ```bash
-npm test           # unit tests, Prisma is mocked, no database needed
-npm run test:e2e   # end-to-end tests against DATABASE_URL in api/.env
+npm test                         # unit tests, Prisma is mocked, no database needed
+npm run test:e2e -- --runInBand  # end-to-end tests against DATABASE_URL in api/.env
 ```
+
+`api/.env` needs `DATABASE_URL`, `JWT_SECRET` (any random value works
+locally) and `FINE_RATE_PER_DAY`; see `api/.env.example`. `--runInBand` runs
+the e2e files one after another so they don't compete for database
+connections.
 
 The e2e tests create their own users, book and bookings, and delete exactly
 those rows afterwards with a narrow `deleteMany` filter, never an empty one.
+
+| Suite | What it covers |
+| ----- | -------------- |
+| `src/auth/roles.guard.spec.ts` | Librarian-only routes allow librarians and block patrons and anonymous requests |
+| `src/bookings/bookings.service.spec.ts` | The overlap query, 409 on a clash, 400 for bad or past times, 404 for an unknown space |
+| `src/borrow-requests/borrow-requests.service.spec.ts` | Allowed status changes, the copy limit, due dates and fines on return |
+| `src/borrow-requests/fine-calculator.spec.ts` | On-time and late returns |
+| `src/reviews/reviews.service.spec.ts` | Review ownership, duplicates and rating averages |
+| `test/core-flows.e2e-spec.ts` | 401 and 403 role checks, the full borrow flow with a late fine, booking conflicts |
+| `test/reviews.e2e-spec.ts` | The reviews endpoints end to end |
