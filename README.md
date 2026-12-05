@@ -207,10 +207,9 @@ the problems we solved along the way.
 | Member | Role |
 | --- | --- |
 | [@iminyibrooks-bot](https://github.com/iminyibrooks-bot) | Team lead and integration, reviews all pull requests |
-| Celestine (Cess) | Backend: reviews API and API gaps |
-| Wangari | Frontend core: booking form, reading list, My requests |
-| Joyce | Frontend: admin pages, reviews UI, styling |
-| Jerry | Testing and deployment |
+| Celestine Rapando (Celestine Rapando) | Backend: reviews API and API gaps |
+| Joyce Ndegwa | Frontend: admin pages, reviews UI, styling |
+| Jeremiah Koske | Testing and deployment |
 
 What each of us built is in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md). We worked
 on feature branches and merged through pull requests, each reviewed by a

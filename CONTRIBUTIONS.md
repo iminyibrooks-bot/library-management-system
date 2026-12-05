@@ -1,4 +1,4 @@
-## Celestine: Backend (Reviews feature)
+## Celestine Rapando: Backend (Reviews feature)
 
 - Built the `reviews` module: DTOs with 1-5 rating validation, service, controller and 5 endpoints (list, summary, create, edit, delete).
 - Duplicate reviews return 409; only the owner can edit; the owner or a librarian can delete.
@@ -9,7 +9,7 @@
 - PRs: #1 (reviews module), #2 (unit tests), #4 (e2e tests).
 - Wrote 7 e2e tests for the reviews flow (401, 400, 409 and 403 cases).
 
-## Jerry: Testing and deployment (QA & Deployment Lead), plus frontend completion
+## Jeremiah Koske: Testing and deployment (QA & Deployment Lead), plus frontend completion
 
 ### Deployment
 
