@@ -24,6 +24,24 @@ export const clearToken = () => {
   }
 };
 
+// The logged-in user from the token's payload: { id, email, role }, or null
+// when logged out or the token has expired. The API checks the signature;
+// this only decides what the UI shows (e.g. the Admin link).
+export const getUser = () => {
+  const token = getToken();
+  if (!token) return null;
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(part));
+    if (payload.exp && payload.exp * 1000 <= Date.now()) return null;
+    return { id: payload.sub, email: payload.email, role: payload.role };
+  } catch {
+    return null;
+  }
+};
+
+export const isLibrarian = () => getUser()?.role === 'LIBRARIAN';
+
 // Nest returns message as a string, or an array for validation errors
 export const errorMessage = async (res) => {
   try {
