@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { API_URL } from '../api.js';
 import { useReadingList } from '../context/ReadingListContext.jsx';
+import Reviews from '../components/Reviews.jsx';
 
 export default function BookDetail() {
   const { id } = useParams();
@@ -61,6 +62,7 @@ export default function BookDetail() {
           )}
         </article>
       )}
+      {status === 'ready' && <Reviews bookId={book.id} />}
     </main>
   );
 }
