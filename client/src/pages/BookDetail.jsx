@@ -1,68 +1,59 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { API_URL } from '../api.js';
+import { toList } from '../api.js';
+import { useApi } from '../useApi.js';
 import { useReadingList } from '../context/ReadingListContext.jsx';
 import Reviews from '../components/Reviews.jsx';
 
 export default function BookDetail() {
   const { id } = useParams();
-  const [book, setBook] = useState(null);
-  const [status, setStatus] = useState('loading'); // loading | error | notfound | ready
+  const { data: book, error, errorStatus, loading } = useApi(`/books/${id}`);
+  // GET /books/:id returns genreId only, so the name comes from the genre list.
+  const genres = useApi('/genres');
   const { list, addBook, removeBook } = useReadingList();
 
-  useEffect(() => {
-    const controller = new AbortController();
-    setStatus('loading');
-    fetch(`${API_URL}/books/${id}`, { signal: controller.signal })
-      .then((res) => {
-        if (res.status === 404) {
-          setStatus('notfound');
-          return null;
-        }
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return res.json();
-      })
-      .then((json) => {
-        if (json) {
-          setBook(json);
-          setStatus('ready');
-        }
-      })
-      .catch((err) => {
-        if (err.name !== 'AbortError') setStatus('error');
-      });
-    return () => controller.abort();
-  }, [id]);
-
-  const inList = book ? list.some((b) => b.id === book.id) : false;
+  const ready = !loading && !error && book;
+  const inList = ready ? list.some((b) => b.id === book.id) : false;
+  const genreName = ready
+    ? (book.genre?.name ?? toList(genres.data).find((g) => g.id === book.genreId)?.name)
+    : undefined;
 
   return (
     <main className="page">
-      <Link to="/">&larr; Back to catalog</Link>
-      {status === 'loading' && <p className="state">Loading book...</p>}
-      {status === 'error' && <p className="state state--error">Could not load this book.</p>}
-      {status === 'notfound' && <p className="state">Book not found.</p>}
-      {status === 'ready' && (
-        <article className="detail">
+      <Link to="/" className="back-link">
+        &larr; Back to catalog
+      </Link>
+      {loading && <p className="state">Loading book...</p>}
+      {errorStatus === 404 && <p className="state">Book not found.</p>}
+      {error && errorStatus !== 404 && (
+        <p className="state state--error">Could not load this book.</p>
+      )}
+      {ready && (
+        <article className="detail card">
+          {genreName && <p className="eyebrow">{genreName}</p>}
           <h1>{book.title}</h1>
-          <p>by {book.author}</p>
-          {book.genre?.name && <p>Genre: {book.genre.name}</p>}
-          {book.isbn && <p>ISBN: {book.isbn}</p>}
-          {book.totalCopies != null && <p>Copies: {book.totalCopies}</p>}
+          <p className="detail__author">by {book.author}</p>
+          <dl className="facts">
+            <dt>ISBN</dt>
+            <dd>{book.isbn}</dd>
+            <dt>Copies</dt>
+            <dd>{book.totalCopies}</dd>
+          </dl>
           {inList ? (
-            <button onClick={() => removeBook(book.id)}>Remove from reading list</button>
+            <button type="button" className="button-secondary" onClick={() => removeBook(book.id)}>
+              Remove from reading list
+            </button>
           ) : (
             <button
-              onClick={() =>
-                addBook({ id: book.id, title: book.title, author: book.author })
-              }
+              type="button"
+              className="button-primary"
+              onClick={() => addBook({ id: book.id, title: book.title, author: book.author })}
             >
               Add to reading list
             </button>
           )}
         </article>
       )}
-      {status === 'ready' && <Reviews bookId={book.id} />}
+      {ready && <Reviews bookId={book.id} />}
     </main>
   );
 }

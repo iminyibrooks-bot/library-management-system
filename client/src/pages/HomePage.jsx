@@ -18,6 +18,10 @@ export default function HomePage() {
   return (
     <main className="page">
       <h1>Library Catalog</h1>
+      <p className="page-intro">
+        Search by title or author, or filter by genre. Open a book to add it to
+        your reading list or read its reviews.
+      </p>
       <div className="filters">
         <SearchBar onSearch={setSearch} />
         <select
