@@ -44,28 +44,47 @@ export default function ReadingListPage() {
   return (
     <main className="page">
       <h1>My reading list</h1>
+      <p className="page-intro">
+        Books you want to borrow. Submit the list as one borrow request, and a
+        librarian will approve it.
+      </p>
       {done && (
-        <p className="state">
-          Borrow request sent! Track it on <Link to="/my-requests">My requests</Link>.
+        <p className="state state--success">
+          Borrow request sent. Track it on <Link to="/my-requests">My requests</Link>.
         </p>
       )}
-      {list.length === 0 && !done && <p className="state">Your list is empty.</p>}
-      <ul>
-        {list.map((b) => (
-          <li key={b.id}>
-            <Link to={`/books/${b.id}`}>{b.title}</Link> by {b.author}{' '}
-            <button onClick={() => removeBook(b.id)}>Remove</button>
-          </li>
-        ))}
-      </ul>
+      {list.length === 0 && !done && (
+        <p className="state">
+          Your list is empty. Add books from the <Link to="/">catalog</Link>.
+        </p>
+      )}
+      {list.length > 0 && (
+        <ul className="list">
+          {list.map((b) => (
+            <li key={b.id} className="list__item">
+              <div>
+                <Link to={`/books/${b.id}`} className="list__title">
+                  {b.title}
+                </Link>
+                <span className="cell-note">{b.author}</span>
+              </div>
+              <button type="button" className="button-secondary" onClick={() => removeBook(b.id)}>
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {error && <p className="state state--error">{error}</p>}
       {list.length > 0 && (
-        <>
-          <button onClick={handleSubmit} disabled={loading}>
+        <div className="button-row">
+          <button type="button" className="button-primary" onClick={handleSubmit} disabled={loading}>
             {loading ? 'Sending...' : 'Submit borrow request'}
-          </button>{' '}
-          <button onClick={clearList}>Clear list</button>
-        </>
+          </button>
+          <button type="button" className="button-secondary" onClick={clearList}>
+            Clear list
+          </button>
+        </div>
       )}
     </main>
   );

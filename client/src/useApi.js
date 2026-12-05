@@ -16,7 +16,9 @@ export function useApi(path) {
     apiFetch(path, { signal: controller.signal })
       .then((data) => setResult({ key, data }))
       .catch((err) => {
-        if (err.name !== 'AbortError') setResult({ key, error: err.message });
+        if (err.name !== 'AbortError') {
+          setResult({ key, error: err.message, status: err.status });
+        }
       });
     return () => controller.abort();
   }, [key, path]);
@@ -27,6 +29,8 @@ export function useApi(path) {
   return {
     data: result.data,
     error: loading ? null : result.error,
+    // HTTP status of the error, e.g. 404, so pages can show "not found".
+    errorStatus: loading ? undefined : result.status,
     loading,
     reload,
     // Replace the loaded data after a change, without another request.
