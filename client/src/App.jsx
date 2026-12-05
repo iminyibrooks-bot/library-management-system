@@ -7,6 +7,8 @@ import BookDetail from './pages/BookDetail.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
+import ReadingListPage from './pages/ReadingListPage.jsx';
+import MyRequestsPage from './pages/MyRequestsPage.jsx';
 
 export default function App() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/reading-list" element={<ReadingListPage />} />
+        <Route path="/my-requests" element={<ProtectedRoute><MyRequestsPage /></ProtectedRoute>} />
       </Routes>
     </ReadingListProvider>
   );
