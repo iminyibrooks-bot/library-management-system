@@ -36,13 +36,16 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="page">
-      <h1>Login</h1>
-      {location.state?.registered && (
-        <p className="state">Account created. Please log in.</p>
-      )}
-      <form onSubmit={handleSubmit}>
-        <label>
+    <main className="page page--narrow">
+      <h1>Log in</h1>
+      <form className="card form" onSubmit={handleSubmit}>
+        {location.state?.registered && (
+          <p className="state state--success">Account created. Please log in.</p>
+        )}
+        {location.state?.from && !location.state?.registered && (
+          <p className="state">Log in to continue.</p>
+        )}
+        <label className="field">
           Email
           <input
             type="email"
@@ -51,7 +54,7 @@ export default function LoginPage() {
             required
           />
         </label>
-        <label>
+        <label className="field">
           Password
           <input
             type="password"
@@ -61,11 +64,11 @@ export default function LoginPage() {
           />
         </label>
         {error && <p className="state state--error">{error}</p>}
-        <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
+        <button type="submit" className="button-primary" disabled={loading}>
+          {loading ? 'Logging in...' : 'Log in'}
         </button>
       </form>
-      <p>
+      <p className="form-footer">
         No account? <Link to="/register">Register</Link>
       </p>
     </main>

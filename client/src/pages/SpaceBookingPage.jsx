@@ -62,33 +62,39 @@ export default function SpaceBookingPage() {
   }
 
   return (
-    <main className="page">
+    <main className="page page--narrow">
       <h1>Book a space</h1>
-      <form onSubmit={handleSubmit}>
-        <label>
+      <p className="page-intro">
+        Reserve a study room, the reading hall, the computer lab or the meeting
+        room. A space can't be booked twice for the same time.
+      </p>
+      <form className="card form" onSubmit={handleSubmit}>
+        <label className="field">
           Space
           <select value={spaceId} onChange={(e) => setSpaceId(e.target.value)} required>
             <option value="" disabled>Select a space</option>
             {spaces.map((s) => (
-              <option key={s.id} value={s.id}>{s.name} (capacity {s.capacity})</option>
+              <option key={s.id} value={s.id}>{s.name} (up to {s.capacity} people)</option>
             ))}
           </select>
         </label>
-        <label>
+        <label className="field">
           Date
           <input type="date" value={date} min={today()} onChange={(e) => setDate(e.target.value)} required />
         </label>
-        <label>
-          Start time
-          <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required />
-        </label>
-        <label>
-          End time
-          <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} required />
-        </label>
+        <div className="field-row">
+          <label className="field">
+            Start time
+            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required />
+          </label>
+          <label className="field">
+            End time
+            <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} required />
+          </label>
+        </div>
         {error && <p className="state state--error">{error}</p>}
-        {confirmation && <p className="state">{confirmation}</p>}
-        <button type="submit" disabled={loading}>
+        {confirmation && <p className="state state--success">{confirmation}</p>}
+        <button type="submit" className="button-primary" disabled={loading}>
           {loading ? 'Booking...' : 'Book space'}
         </button>
       </form>

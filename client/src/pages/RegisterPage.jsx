@@ -34,14 +34,14 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="page">
-      <h1>Register</h1>
-      <form onSubmit={handleSubmit}>
-        <label>
+    <main className="page page--narrow">
+      <h1>Create an account</h1>
+      <form className="card form" onSubmit={handleSubmit}>
+        <label className="field">
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} required />
         </label>
-        <label>
+        <label className="field">
           Email
           <input
             type="email"
@@ -50,8 +50,8 @@ export default function RegisterPage() {
             required
           />
         </label>
-        <label>
-          Password (min 8 characters)
+        <label className="field">
+          Password (at least 8 characters)
           <input
             type="password"
             value={password}
@@ -61,12 +61,12 @@ export default function RegisterPage() {
           />
         </label>
         {error && <p className="state state--error">{error}</p>}
-        <button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Register'}
+        <button type="submit" className="button-primary" disabled={loading}>
+          {loading ? 'Creating account...' : 'Create account'}
         </button>
       </form>
-      <p>
-        Already registered? <Link to="/login">Login</Link>
+      <p className="form-footer">
+        Already registered? <Link to="/login">Log in</Link>
       </p>
     </main>
   );
