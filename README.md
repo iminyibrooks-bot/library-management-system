@@ -5,8 +5,8 @@ a reading list, request books to borrow and book study spaces. Librarians
 approve loans, record returns (with late fines worked out automatically) and
 manage the catalog. Readers can rate and review books.
 
-**Live app:** https://library-management-client-cyan.vercel.app
-**Live API:** https://library-management-api-b5ge.onrender.com
+- **Live app:** https://library-management-client-cyan.vercel.app
+- **Live API:** https://library-management-api-b5ge.onrender.com
 
 ## UN Sustainable Development Goal
 
@@ -72,9 +72,13 @@ rooms and computer labs instead of queueing for them.
 | --- | --- |
 | ![Reading list](docs/screenshots/reading-list.png) | ![My requests](docs/screenshots/my-requests.png) |
 
-| Book a space |
-| --- |
-| ![Book a space](docs/screenshots/book-a-space.png) |
+| Book a space | Admin: borrow requests |
+| --- | --- |
+| ![Book a space](docs/screenshots/book-a-space.png) | ![Admin borrow requests](docs/screenshots/admin-borrow-requests.png) |
+
+| Admin: books | On a phone |
+| --- | --- |
+| ![Admin books](docs/screenshots/admin-books.png) | ![Catalog on a phone](docs/screenshots/phone-catalog.png) |
 
 ## Tech stack
 
