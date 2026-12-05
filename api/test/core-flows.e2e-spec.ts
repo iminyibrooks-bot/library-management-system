@@ -128,6 +128,43 @@ describe('Core flows (e2e)', () => {
         await prisma.user.deleteMany({ where: { email } });
       }
     });
+
+    it('lets anyone read genres', () => http().get('/genres').expect(200));
+
+    it('blocks changing genres without a token (401)', async () => {
+      await http()
+        .post('/genres')
+        .send({ name: `E2E ${stamp}` })
+        .expect(401);
+      await http().patch('/genres/1').send({ name: 'x' }).expect(401);
+      await http().delete('/genres/1').expect(401);
+    });
+
+    it('blocks a patron from changing genres (403)', async () => {
+      await http()
+        .post('/genres')
+        .set(auth(patron))
+        .send({ name: `E2E ${stamp}` })
+        .expect(403);
+      await http().delete('/genres/1').set(auth(patron)).expect(403);
+    });
+
+    it('lets a librarian create and delete a genre', async () => {
+      const name = `E2E Genre ${stamp}`;
+      try {
+        const res = await http()
+          .post('/genres')
+          .set(auth(librarian))
+          .send({ name })
+          .expect(201);
+        await http()
+          .delete(`/genres/${res.body.id}`)
+          .set(auth(librarian))
+          .expect(200);
+      } finally {
+        await prisma.genre.deleteMany({ where: { name } });
+      }
+    });
   });
 
   describe('borrow requests and fines', () => {

@@ -105,7 +105,8 @@ describe('BorrowRequestsService', () => {
     it('sets a due date 14 days ahead when approving', async () => {
       prisma.borrowRequest.findUnique.mockResolvedValue(request());
       const saved = await service.update(1, { status: 'APPROVED' });
-      const days = (saved.dueDate.getTime() - Date.now()) / DAY;
+      expect(saved.dueDate).toBeInstanceOf(Date);
+      const days = ((saved.dueDate as Date).getTime() - Date.now()) / DAY;
       expect(Math.round(days)).toBe(14);
     });
 
