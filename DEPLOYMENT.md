@@ -146,10 +146,12 @@ vercel deploy --prod --yes --archive=tgz
 
 ## Redeploying after a merge
 
-**API:** Render auto-deploys `main`. Every merged pull request starts a new
-Render deploy on its own (the deploy list shows the trigger as
-`new_commit`). To deploy by hand, for example after changing an environment
-variable:
+**API:** Render auto-deploys `main`, but only when a merge changes files
+inside the service's root directory, `api/`. Those merges start a new deploy
+on their own (the deploy list shows the trigger as `new_commit`). Merges that
+only touch `client/` or docs, such as #15 to #21, don't redeploy the API, and
+don't need to: the API code is unchanged. To deploy by hand, for example after
+changing an environment variable:
 
 ```bash
 render deploys create srv-dc9r3jbrjlhs73fuste0 --commit <sha> --wait --confirm
